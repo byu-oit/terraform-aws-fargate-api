@@ -270,9 +270,11 @@ resource "aws_alb_listener" "https" {
     target_group_arn = aws_alb_target_group.blue.arn
   }
   lifecycle {
-    // CodeDeploy will switch the target groups back and forth for the listener, so ignore them and let CodeDeploy manage target groups
+    // CodeDeploy owns the listener action after creation. Ignore the whole block because
+    // provider refreshes can represent the same forward action as both target_group_arn
+    // and forward, which would otherwise produce an invalid partial listener update.
     ignore_changes = [
-      default_action[0].target_group_arn
+      default_action
     ]
   }
   depends_on = [
@@ -305,9 +307,11 @@ resource "aws_alb_listener" "test_listener" {
     target_group_arn = aws_alb_target_group.blue.arn
   }
   lifecycle {
-    // CodeDeploy will switch the target groups back and forth for the listener, so ignore them and let CodeDeploy manage target groups
+    // CodeDeploy owns the listener action after creation. Ignore the whole block because
+    // provider refreshes can represent the same forward action as both target_group_arn
+    // and forward, which would otherwise produce an invalid partial listener update.
     ignore_changes = [
-      default_action[0].target_group_arn
+      default_action
     ]
   }
   depends_on = [
